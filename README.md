@@ -10,6 +10,21 @@ MCP client <-- stdio --> Luxsin MCP Server <-- HTTP --> Luxsin device
 
 Ask your MCP client “What is the current volume in dB?”, “Set the volume to -45.5 dB,” or “List the PEQ presets.”
 
+## Install from PyPI
+
+Run `uvx luxsin-mcp` or add the configuration below to your MCP client. uvx installs the server and its dependencies from PyPI. Luxsin MCP requires Python 3.13 or later.
+
+```json
+{
+  "mcpServers": {
+    "luxsin": {
+      "command": "uvx",
+      "args": ["luxsin-mcp"]
+    }
+  }
+}
+```
+
 ## Install from GitHub
 
 The browser URL includes `/tree/main/luxsin-mcp`. The uvx configuration below uses the Git repository URL and selects each package with `#subdirectory=`. [MCP server source on GitHub](https://github.com/allen2fuc/luxsin-mcp/tree/main/luxsin-mcp)
@@ -33,8 +48,6 @@ Install from the `allen2fuc/luxsin-mcp` GitHub repository. The `--with` argument
 ```
 
 To pin a release, add the same tag after `.git` in both URLs, for example `.git@v0.1.0#subdirectory=luxsin-mcp`.
-
-To use `"args": ["luxsin-mcp"]` in the client configuration, publish both `luxsin-mcp` and its runtime dependency `luxsin-common` to a Python package index your users can access, such as PyPI. The publisher must control both names. If either package is renamed, update the dependency declaration accordingly.
 
 ## Run from local source
 
