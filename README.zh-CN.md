@@ -12,7 +12,9 @@ MCP 客户端 <-- stdio --> Luxsin MCP Server <-- HTTP --> Luxsin 设备
 
 ## 从 GitHub 安装
 
-将整个 monorepo 推送到 GitHub，保留同级的 `luxsin-mcp` 和 `luxsin-common` 目录。将配置中的 `OWNER/REPO` 换成实际的 GitHub 仓库名。
+浏览器地址包含 `/tree/main/luxsin-mcp`。下方 uvx 配置使用 Git 仓库地址，再通过 `#subdirectory=` 指定各软件包所在的子目录。 [在 GitHub 查看 MCP 服务源码](https://github.com/allen2fuc/luxsin-mcp/tree/main/luxsin-mcp)
+
+从 GitHub 仓库 `allen2fuc/luxsin-mcp` 安装。`--with` 从仓库的 `luxsin-common/` 子目录安装依赖，`--from` 从同一仓库的 `luxsin-mcp/` 子目录安装 MCP 服务。
 
 ```json
 {
@@ -21,8 +23,8 @@ MCP 客户端 <-- stdio --> Luxsin MCP Server <-- HTTP --> Luxsin 设备
       "command": "uvx",
       "args": [
         "--python", "3.13",
-        "--with", "git+https://github.com/OWNER/REPO.git#subdirectory=luxsin-common",
-        "--from", "git+https://github.com/OWNER/REPO.git#subdirectory=luxsin-mcp",
+        "--with", "git+https://github.com/allen2fuc/luxsin-mcp.git#subdirectory=luxsin-common",
+        "--from", "git+https://github.com/allen2fuc/luxsin-mcp.git#subdirectory=luxsin-mcp",
         "luxsin-mcp"
       ]
     }

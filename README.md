@@ -12,7 +12,9 @@ Ask your MCP client “What is the current volume in dB?”, “Set the volume t
 
 ## Install from GitHub
 
-Push the monorepo to GitHub with `luxsin-mcp` and `luxsin-common` as sibling directories. Replace `OWNER/REPO` with the actual GitHub repository name.
+The browser URL includes `/tree/main/luxsin-mcp`. The uvx configuration below uses the Git repository URL and selects each package with `#subdirectory=`. [MCP server source on GitHub](https://github.com/allen2fuc/luxsin-mcp/tree/main/luxsin-mcp)
+
+Install from the `allen2fuc/luxsin-mcp` GitHub repository. The `--with` argument installs the dependency from the `luxsin-common/` subdirectory, and `--from` installs the MCP server from the `luxsin-mcp/` subdirectory of the same repository.
 
 ```json
 {
@@ -21,8 +23,8 @@ Push the monorepo to GitHub with `luxsin-mcp` and `luxsin-common` as sibling dir
       "command": "uvx",
       "args": [
         "--python", "3.13",
-        "--with", "git+https://github.com/OWNER/REPO.git#subdirectory=luxsin-common",
-        "--from", "git+https://github.com/OWNER/REPO.git#subdirectory=luxsin-mcp",
+        "--with", "git+https://github.com/allen2fuc/luxsin-mcp.git#subdirectory=luxsin-common",
+        "--from", "git+https://github.com/allen2fuc/luxsin-mcp.git#subdirectory=luxsin-mcp",
         "luxsin-mcp"
       ]
     }

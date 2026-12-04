@@ -1,0 +1,1088 @@
+{
+  "shared": {
+    "syncData": {
+      "audio_enable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "启用",
+          "semanticCode": "ON"
+        }
+      ],
+      "autoHome": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "无操作20秒"
+        },
+        {
+          "value": 2,
+          "label": "无操作40秒"
+        },
+        {
+          "value": 3,
+          "label": "无操作60秒"
+        }
+      ],
+      "bootSound": [
+        {
+          "value": 0,
+          "label": "默认"
+        },
+        {
+          "value": 1,
+          "label": "−5dB"
+        },
+        {
+          "value": 2,
+          "label": "-10dB"
+        },
+        {
+          "value": 3,
+          "label": "-15dB"
+        },
+        {
+          "value": 4,
+          "label": "-20dB"
+        },
+        {
+          "value": 5,
+          "label": "-25dB"
+        },
+        {
+          "value": 6,
+          "label": "-30dB"
+        }
+      ],
+      "bt_next": [
+        {
+          "value": 0,
+          "label": "上一曲"
+        },
+        {
+          "value": 1,
+          "label": "下一曲"
+        }
+      ],
+      "bt_status": [
+        {
+          "value": 0,
+          "label": "未连接"
+        },
+        {
+          "value": 1,
+          "label": "暂停"
+        },
+        {
+          "value": 2,
+          "label": "播放中"
+        }
+      ],
+      "buttonLight": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "较亮"
+        },
+        {
+          "value": 2,
+          "label": "中等"
+        },
+        {
+          "value": 3,
+          "label": "较暗"
+        }
+      ],
+      "color_enable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "打开",
+          "semanticCode": "ON"
+        }
+      ],
+      "crossfeed_enable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "启用",
+          "semanticCode": "ON"
+        }
+      ],
+      "crossfeed_value": [
+        {
+          "value": 0,
+          "label": "BS2B default 700Hz/4.5dB",
+          "semanticCode": "DEFAULT"
+        },
+        {
+          "value": 1,
+          "label": "popular 700Hz/6dB",
+          "semanticCode": "POPULAR"
+        },
+        {
+          "value": 2,
+          "label": "relax 650Hz/9.5dB",
+          "semanticCode": "RELAX"
+        },
+        {
+          "value": 3,
+          "label": "Custom",
+          "semanticCode": "CUSTOM"
+        }
+      ],
+      "dacGain": [
+        {
+          "value": 0,
+          "label": "低"
+        },
+        {
+          "value": 1,
+          "label": "中"
+        },
+        {
+          "value": 2,
+          "label": "高"
+        }
+      ],
+      "dacImpedance": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "打开",
+          "semanticCode": "ON"
+        }
+      ],
+      "dacVolumeDirect": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "0dB"
+        },
+        {
+          "value": 2,
+          "label": "−12dB"
+        }
+      ],
+      "dsp_enable": [
+        {
+          "value": 0,
+          "label": "开启Bypass",
+          "semanticCode": "BYPASS_ON"
+        },
+        {
+          "value": 1,
+          "label": "关闭Bypass",
+          "semanticCode": "BYPASS_OFF"
+        }
+      ],
+      "effect_enable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "启用",
+          "semanticCode": "ON"
+        }
+      ],
+      "effect_value": [
+        {
+          "value": 0,
+          "label": "古典"
+        },
+        {
+          "value": 1,
+          "label": "舞曲"
+        },
+        {
+          "value": 2,
+          "label": "流行"
+        },
+        {
+          "value": 3,
+          "label": "雷鬼"
+        },
+        {
+          "value": 4,
+          "label": "现场"
+        },
+        {
+          "value": 5,
+          "label": "摇滚"
+        },
+        {
+          "value": 6,
+          "label": "柔和"
+        },
+        {
+          "value": 7,
+          "label": "电子乐"
+        },
+        {
+          "value": 8,
+          "label": "俱乐部"
+        },
+        {
+          "value": 9,
+          "label": "全低音"
+        },
+        {
+          "value": 10,
+          "label": "全高音"
+        },
+        {
+          "value": 11,
+          "label": "耳机"
+        },
+        {
+          "value": 12,
+          "label": "大厅"
+        },
+        {
+          "value": 13,
+          "label": "聚合"
+        },
+        {
+          "value": 14,
+          "label": "斯卡"
+        },
+        {
+          "value": 15,
+          "label": "慢摇"
+        }
+      ],
+      "knob_breathlight": [
+        {
+          "value": 0,
+          "label": "开启",
+          "semanticCode": "ON"
+        },
+        {
+          "value": 1,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        }
+      ],
+      "language": [
+        {
+          "value": 0,
+          "label": "英语"
+        },
+        {
+          "value": 1,
+          "label": "繁体中文"
+        },
+        {
+          "value": 2,
+          "label": "简体中文"
+        }
+      ],
+      "loudness_enable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "打开",
+          "semanticCode": "ON"
+        }
+      ],
+      "output": [
+        {
+          "value": 0,
+          "label": "XLR"
+        },
+        {
+          "value": 1,
+          "label": "RCA"
+        },
+        {
+          "value": 2,
+          "label": "耳机",
+          "semanticCode": "HEADPHONE"
+        },
+        {
+          "value": 3,
+          "label": "XLR/RCA",
+          "semanticCode": "XLR_RCA"
+        }
+      ],
+      "peqEnable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "启用",
+          "semanticCode": "ON"
+        }
+      ],
+      "screenLight": [
+        {
+          "value": 0,
+          "label": "较亮"
+        },
+        {
+          "value": 1,
+          "label": "中等"
+        },
+        {
+          "value": 2,
+          "label": "较暗"
+        }
+      ],
+      "screenOff": [
+        {
+          "value": 0,
+          "label": "常亮"
+        },
+        {
+          "value": 1,
+          "label": "无操作30秒"
+        },
+        {
+          "value": 2,
+          "label": "无操作1分钟"
+        },
+        {
+          "value": 3,
+          "label": "无操作3分钟"
+        },
+        {
+          "value": 4,
+          "label": "无操作5分钟"
+        }
+      ],
+      "sleep": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "无信号1分钟"
+        },
+        {
+          "value": 2,
+          "label": "无信号5分钟"
+        },
+        {
+          "value": 3,
+          "label": "无信号10分钟"
+        }
+      ],
+      "soundStep": [
+        {
+          "value": 0,
+          "label": "0.5dB",
+          "semanticCode": "STEP_0_5_DB"
+        },
+        {
+          "value": 1,
+          "label": "1dB",
+          "semanticCode": "STEP_1_DB"
+        },
+        {
+          "value": 2,
+          "label": "2dB",
+          "semanticCode": "STEP_2_DB"
+        },
+        {
+          "value": 3,
+          "label": "3dB",
+          "semanticCode": "STEP_3_DB"
+        }
+      ],
+      "width_enable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "启用",
+          "semanticCode": "ON"
+        }
+      ],
+      "xlr": [
+        {
+          "value": 0,
+          "label": "正常"
+        },
+        {
+          "value": 1,
+          "label": "反向"
+        }
+      ]
+    },
+    "syncPeq": {
+      "peqEnable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "启用",
+          "semanticCode": "ON"
+        }
+      ],
+      "peq[].autoPre": [
+        {
+          "value": 0,
+          "label": "关闭自动预设",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "启用自动预设",
+          "semanticCode": "ON"
+        }
+      ],
+      "peq[].canDel": [
+        {
+          "value": 0,
+          "label": "不能删除"
+        },
+        {
+          "value": 1,
+          "label": "可以删除"
+        }
+      ],
+      "peq[].filters[].type": [
+        {
+          "value": 0,
+          "label": "LOW_PASS/LPF",
+          "semanticCode": "LOW_PASS"
+        },
+        {
+          "value": 1,
+          "label": "HIGH_PASS/HPF",
+          "semanticCode": "HIGH_PASS"
+        },
+        {
+          "value": 2,
+          "label": "BAND_PASS/BPF",
+          "semanticCode": "BAND_PASS"
+        },
+        {
+          "value": 3,
+          "label": "NOTCH",
+          "semanticCode": "NOTCH"
+        },
+        {
+          "value": 4,
+          "label": "PEAKING/PEAK",
+          "semanticCode": "PEAKING"
+        },
+        {
+          "value": 5,
+          "label": "LOW_SHELF/LSHELF",
+          "semanticCode": "LOW_SHELF"
+        },
+        {
+          "value": 6,
+          "label": "HIGH_SHELF/HSHELF",
+          "semanticCode": "HIGH_SHELF"
+        },
+        {
+          "value": 7,
+          "label": "ALL_PASS/APF",
+          "semanticCode": "ALL_PASS"
+        },
+        {
+          "value": 10,
+          "label": "BYPASS",
+          "semanticCode": "BYPASS"
+        }
+      ]
+    }
+  },
+  "models": {
+    "Luxsin-X8": {
+      "syncData": {
+        "dreMode": [
+          {
+            "value": 0,
+            "label": "关",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "开",
+            "semanticCode": "ON"
+          }
+        ],
+        "hdmiType": [
+          {
+            "value": 0,
+            "label": "模式1"
+          },
+          {
+            "value": 1,
+            "label": "模式2"
+          },
+          {
+            "value": 2,
+            "label": "模式3"
+          },
+          {
+            "value": 3,
+            "label": "模式4"
+          },
+          {
+            "value": 4,
+            "label": "模式5"
+          },
+          {
+            "value": 5,
+            "label": "模式6"
+          },
+          {
+            "value": 6,
+            "label": "模式7"
+          },
+          {
+            "value": 7,
+            "label": "模式8"
+          }
+        ],
+        "hdmimutepolar": [
+          {
+            "value": 0,
+            "label": "低电平"
+          },
+          {
+            "value": 1,
+            "label": "高电平"
+          }
+        ],
+        "input": [
+          {
+            "value": 0,
+            "label": "USB-B"
+          },
+          {
+            "value": 1,
+            "label": "USB-C"
+          },
+          {
+            "value": 2,
+            "label": "同轴"
+          },
+          {
+            "value": 3,
+            "label": "光纤"
+          },
+          {
+            "value": 4,
+            "label": "蓝牙"
+          },
+          {
+            "value": 5,
+            "label": "IIS"
+          }
+        ],
+        "pcm": [
+          {
+            "value": 0,
+            "label": "快速滚降"
+          },
+          {
+            "value": 1,
+            "label": "慢速滚降"
+          },
+          {
+            "value": 2,
+            "label": "短延迟快速滚降"
+          },
+          {
+            "value": 3,
+            "label": "短延迟慢速滚降"
+          },
+          {
+            "value": 4,
+            "label": "去重强调"
+          },
+          {
+            "value": 5,
+            "label": "非过采样（NOS）"
+          }
+        ],
+        "uac_ver": [
+          {
+            "value": 0,
+            "label": "UAC 2.0"
+          },
+          {
+            "value": 1,
+            "label": "UAC 1.0"
+          }
+        ]
+      }
+    },
+    "Luxsin-X9": {
+      "syncData": {
+        "dacArc": [
+          {
+            "value": 0,
+            "label": "ARC"
+          },
+          {
+            "value": 1,
+            "label": "EARC"
+          }
+        ],
+        "input": [
+          {
+            "value": 0,
+            "label": "USB-B"
+          },
+          {
+            "value": 1,
+            "label": "USB-C"
+          },
+          {
+            "value": 2,
+            "label": "同轴"
+          },
+          {
+            "value": 3,
+            "label": "光纤"
+          },
+          {
+            "value": 4,
+            "label": "蓝牙"
+          },
+          {
+            "value": 5,
+            "label": "HDMI-EARC"
+          },
+          {
+            "value": 6,
+            "label": "模拟RCA"
+          },
+          {
+            "value": 7,
+            "label": "U盘"
+          }
+        ],
+        "pcm": [
+          {
+            "value": 0,
+            "label": "快速滚降"
+          },
+          {
+            "value": 1,
+            "label": "慢速滚降"
+          },
+          {
+            "value": 2,
+            "label": "短延迟快速滚降"
+          },
+          {
+            "value": 3,
+            "label": "短延迟慢速滚降"
+          },
+          {
+            "value": 4,
+            "label": "超慢速滚降"
+          },
+          {
+            "value": 5,
+            "label": "低离散短延迟"
+          }
+        ],
+        "subwoofer_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "打开",
+            "semanticCode": "ON"
+          }
+        ],
+        "subwoofer_mix_type": [
+          {
+            "value": 0,
+            "label": "单声道 Mono(Mix)"
+          },
+          {
+            "value": 1,
+            "label": "立体声 Stereo"
+          }
+        ],
+        "subwoofer_rate": [
+          {
+            "value": 0,
+            "label": "6dB/oct"
+          },
+          {
+            "value": 1,
+            "label": "12dB/oct"
+          },
+          {
+            "value": 2,
+            "label": "18dB/oct"
+          },
+          {
+            "value": 3,
+            "label": "24dB/oct"
+          },
+          {
+            "value": 4,
+            "label": "30dB/oct"
+          },
+          {
+            "value": 5,
+            "label": "36dB/oct"
+          },
+          {
+            "value": 6,
+            "label": "42dB/oct"
+          },
+          {
+            "value": 7,
+            "label": "48dB/oct"
+          }
+        ]
+      }
+    },
+    "Luxsin-B9": {
+      "syncData": {
+        "analog_bypass": [
+          {
+            "value": 0,
+            "label": "关",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "开",
+            "semanticCode": "ON"
+          }
+        ],
+        "analog_input": [
+          {
+            "value": 0,
+            "label": "平衡"
+          },
+          {
+            "value": 1,
+            "label": "非平衡"
+          }
+        ],
+        "fir_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "开启",
+            "semanticCode": "ON"
+          }
+        ],
+        "hdmiType": [
+          {
+            "value": 0,
+            "label": "模式1"
+          },
+          {
+            "value": 1,
+            "label": "模式2"
+          },
+          {
+            "value": 2,
+            "label": "模式3"
+          },
+          {
+            "value": 3,
+            "label": "模式4"
+          },
+          {
+            "value": 4,
+            "label": "模式5"
+          },
+          {
+            "value": 5,
+            "label": "模式6"
+          },
+          {
+            "value": 6,
+            "label": "模式7"
+          },
+          {
+            "value": 7,
+            "label": "模式8"
+          }
+        ],
+        "hdmimutepolar": [
+          {
+            "value": 0,
+            "label": "低电平"
+          },
+          {
+            "value": 1,
+            "label": "高电平"
+          }
+        ],
+        "hearing_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "启用",
+            "semanticCode": "ON"
+          }
+        ],
+        "hpAmpMode": [
+          {
+            "value": 0,
+            "label": "甲乙类"
+          },
+          {
+            "value": 1,
+            "label": "甲类"
+          }
+        ],
+        "hpMaxVolume": [
+          {
+            "value": 0,
+            "label": "5dB",
+            "semanticCode": "VOLUME_LIMIT_0"
+          },
+          {
+            "value": 1,
+            "label": "-5dB",
+            "semanticCode": "VOLUME_LIMIT_1"
+          },
+          {
+            "value": 2,
+            "label": "-10dB",
+            "semanticCode": "VOLUME_LIMIT_2"
+          },
+          {
+            "value": 3,
+            "label": "-15dB",
+            "semanticCode": "VOLUME_LIMIT_3"
+          },
+          {
+            "value": 4,
+            "label": "-20dB",
+            "semanticCode": "VOLUME_LIMIT_4"
+          },
+          {
+            "value": 5,
+            "label": "-25dB",
+            "semanticCode": "VOLUME_LIMIT_5"
+          },
+          {
+            "value": 6,
+            "label": "-30dB",
+            "semanticCode": "VOLUME_LIMIT_6"
+          },
+          {
+            "value": 7,
+            "label": "-35dB",
+            "semanticCode": "VOLUME_LIMIT_7"
+          },
+          {
+            "value": 8,
+            "label": "-40dB",
+            "semanticCode": "VOLUME_LIMIT_8"
+          },
+          {
+            "value": 9,
+            "label": "-45dB",
+            "semanticCode": "VOLUME_LIMIT_9"
+          },
+          {
+            "value": 10,
+            "label": "-50dB",
+            "semanticCode": "VOLUME_LIMIT_10"
+          }
+        ],
+        "hpStartupVolume": [
+          {
+            "value": 0,
+            "label": "默认"
+          },
+          {
+            "value": 1,
+            "label": "-20dB"
+          },
+          {
+            "value": 2,
+            "label": "-25dB"
+          },
+          {
+            "value": 3,
+            "label": "-30dB"
+          },
+          {
+            "value": 4,
+            "label": "-35dB"
+          },
+          {
+            "value": 5,
+            "label": "-40dB"
+          },
+          {
+            "value": 6,
+            "label": "-45dB"
+          },
+          {
+            "value": 7,
+            "label": "-50dB"
+          }
+        ],
+        "input": [
+          {
+            "value": 0,
+            "label": "USB-B"
+          },
+          {
+            "value": 1,
+            "label": "USB-C"
+          },
+          {
+            "value": 2,
+            "label": "同轴"
+          },
+          {
+            "value": 3,
+            "label": "光纤"
+          },
+          {
+            "value": 4,
+            "label": "蓝牙"
+          },
+          {
+            "value": 5,
+            "label": "IIS"
+          },
+          {
+            "value": 6,
+            "label": "模拟"
+          },
+          {
+            "value": 7,
+            "label": "本地输入"
+          }
+        ],
+        "subwoofer_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "打开",
+            "semanticCode": "ON"
+          }
+        ],
+        "subwoofer_mix_type": [
+          {
+            "value": 0,
+            "label": "单声道 Mono(Mix)"
+          },
+          {
+            "value": 1,
+            "label": "立体声 Stereo"
+          }
+        ],
+        "subwoofer_rate": [
+          {
+            "value": 0,
+            "label": "6dB/oct"
+          },
+          {
+            "value": 1,
+            "label": "12dB/oct"
+          },
+          {
+            "value": 2,
+            "label": "18dB/oct"
+          },
+          {
+            "value": 3,
+            "label": "24dB/oct"
+          },
+          {
+            "value": 4,
+            "label": "30dB/oct"
+          },
+          {
+            "value": 5,
+            "label": "36dB/oct"
+          },
+          {
+            "value": 6,
+            "label": "42dB/oct"
+          },
+          {
+            "value": 7,
+            "label": "48dB/oct"
+          }
+        ],
+        "uac_ver": [
+          {
+            "value": 0,
+            "label": "UAC 2.0"
+          },
+          {
+            "value": 1,
+            "label": "UAC 1.0"
+          }
+        ]
+      }
+    }
+  }
+}
