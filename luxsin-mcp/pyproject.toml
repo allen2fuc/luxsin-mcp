@@ -1,0 +1,22 @@
+[project]
+name = "luxsin-mcp"
+version = "0.1.0"
+description = "MCP server for Luxsin B9, X8 and X9 devices"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.27",
+    "jsonschema>=4.23",
+    "luxsin-common",
+    "mcp>=1.26,<2",
+]
+
+[project.scripts]
+luxsin-mcp = "luxsin_mcp.server:main"
+
+[build-system]
+requires = ["uv_build>=0.12.13,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+luxsin-common = { path = "../luxsin-common" }
