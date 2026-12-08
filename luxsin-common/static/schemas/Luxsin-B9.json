@@ -89,6 +89,33 @@
                 "enum": [0, 1, 2, 3, 4],
                 "default": 0
             },
+            "led_enable": {
+                "type": "integer",
+                "description": "氛围灯总开关。0 表示关闭氛围灯，1 表示启用氛围灯。",
+                "enum": [0, 1],
+                "default": 0
+            },
+            "led_red": {
+                "type": "integer",
+                "description": "氛围灯红色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "default": 120,
+                "minimum": 0,
+                "maximum": 255
+            },
+            "led_green": {
+                "type": "integer",
+                "description": "氛围灯绿色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "default": 120,
+                "minimum": 0,
+                "maximum": 255
+            },
+            "led_blue": {
+                "type": "integer",
+                "description": "氛围灯蓝色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "default": 120,
+                "minimum": 0,
+                "maximum": 255
+            },
             "buttonLight": {
                 "type": "integer",
                 "description": "旋钮亮度，调节旋钮指示灯的亮度：0=关闭，1=较亮，2=中等，3=较暗。",
@@ -425,7 +452,8 @@
                 "maximum": 1920,
                 "default": 0
             }
-        }
+        },
+        "required": ["volume"]
     },
     "syncPeq": {
         "type": "object",
@@ -497,8 +525,8 @@
                                 "properties": {
                                     "type": {
                                         "type": "integer",
-                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF），10 表示旁路（BYPASS）。旁路时 fc、gain 和 q 不生效。",
-                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7, 10]
+                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF）。",
+                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7]
                                     },
                                     "fc": {
                                         "type": "number",

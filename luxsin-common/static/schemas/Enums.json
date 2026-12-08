@@ -1083,6 +1083,410 @@
           }
         ]
       }
+    },
+    "Luxsin-BD9": {
+      "syncData": {
+        "bt_play": [
+          {
+            "value": 1,
+            "label": "播放／暂停"
+          }
+        ],
+        "hdmiType": [
+          {
+            "value": 0,
+            "label": "模式1"
+          },
+          {
+            "value": 1,
+            "label": "模式2"
+          },
+          {
+            "value": 2,
+            "label": "模式3"
+          },
+          {
+            "value": 3,
+            "label": "模式4"
+          },
+          {
+            "value": 4,
+            "label": "模式5"
+          },
+          {
+            "value": 5,
+            "label": "模式6"
+          },
+          {
+            "value": 6,
+            "label": "模式7"
+          },
+          {
+            "value": 7,
+            "label": "模式8"
+          }
+        ],
+        "hdmimutepolar": [
+          {
+            "value": 0,
+            "label": "低电平"
+          },
+          {
+            "value": 1,
+            "label": "高电平"
+          }
+        ],
+        "input": [
+          {
+            "value": 0,
+            "label": "USB-B"
+          },
+          {
+            "value": 1,
+            "label": "USB-C"
+          },
+          {
+            "value": 2,
+            "label": "同轴"
+          },
+          {
+            "value": 3,
+            "label": "光纤"
+          },
+          {
+            "value": 4,
+            "label": "蓝牙"
+          },
+          {
+            "value": 5,
+            "label": "IIS"
+          },
+          {
+            "value": 6,
+            "label": "AES"
+          },
+          {
+            "value": 8,
+            "label": "U盘"
+          }
+        ],
+        "led_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "启用",
+            "semanticCode": "ON"
+          }
+        ],
+        "os_ratio": [
+          {
+            "value": 0,
+            "label": "NOS"
+          },
+          {
+            "value": 1,
+            "label": "Best"
+          },
+          {
+            "value": 2,
+            "label": "2倍"
+          },
+          {
+            "value": 3,
+            "label": "4倍"
+          },
+          {
+            "value": 4,
+            "label": "8倍"
+          }
+        ],
+        "output": [
+          {
+            "value": 0,
+            "label": "XLR"
+          },
+          {
+            "value": 1,
+            "label": "RCA"
+          },
+          {
+            "value": 3,
+            "label": "XLR/RCA",
+            "semanticCode": "XLR_RCA"
+          }
+        ],
+        "subwoofer_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "打开",
+            "semanticCode": "ON"
+          }
+        ],
+        "subwoofer_mix_type": [
+          {
+            "value": 0,
+            "label": "单声道 Mono(Mix)"
+          },
+          {
+            "value": 1,
+            "label": "立体声 Stereo"
+          }
+        ],
+        "subwoofer_rate": [
+          {
+            "value": 0,
+            "label": "6dB/oct"
+          },
+          {
+            "value": 1,
+            "label": "12dB/oct"
+          },
+          {
+            "value": 2,
+            "label": "18dB/oct"
+          },
+          {
+            "value": 3,
+            "label": "24dB/oct"
+          },
+          {
+            "value": 4,
+            "label": "30dB/oct"
+          },
+          {
+            "value": 5,
+            "label": "36dB/oct"
+          },
+          {
+            "value": 6,
+            "label": "42dB/oct"
+          },
+          {
+            "value": 7,
+            "label": "48dB/oct"
+          }
+        ],
+        "uac_ver": [
+          {
+            "value": 0,
+            "label": "UAC 2.0"
+          },
+          {
+            "value": 1,
+            "label": "UAC 1.0"
+          }
+        ]
+      }
+    },
+    "Luxsin-BH9": {
+      "syncData": {
+        "bt_play": [
+          {
+            "value": 1,
+            "label": "播放／暂停"
+          }
+        ],
+        "hpMaxVolume": [
+          {
+            "value": 0,
+            "label": "5dB",
+            "semanticCode": "VOLUME_LIMIT_0"
+          },
+          {
+            "value": 1,
+            "label": "-5dB",
+            "semanticCode": "VOLUME_LIMIT_1"
+          },
+          {
+            "value": 2,
+            "label": "-10dB",
+            "semanticCode": "VOLUME_LIMIT_2"
+          },
+          {
+            "value": 3,
+            "label": "-15dB",
+            "semanticCode": "VOLUME_LIMIT_3"
+          },
+          {
+            "value": 4,
+            "label": "-20dB",
+            "semanticCode": "VOLUME_LIMIT_4"
+          },
+          {
+            "value": 5,
+            "label": "-25dB",
+            "semanticCode": "VOLUME_LIMIT_5"
+          },
+          {
+            "value": 6,
+            "label": "-30dB",
+            "semanticCode": "VOLUME_LIMIT_6"
+          },
+          {
+            "value": 7,
+            "label": "-35dB",
+            "semanticCode": "VOLUME_LIMIT_7"
+          },
+          {
+            "value": 8,
+            "label": "-40dB",
+            "semanticCode": "VOLUME_LIMIT_8"
+          },
+          {
+            "value": 9,
+            "label": "-45dB",
+            "semanticCode": "VOLUME_LIMIT_9"
+          },
+          {
+            "value": 10,
+            "label": "-50dB",
+            "semanticCode": "VOLUME_LIMIT_10"
+          }
+        ],
+        "hpStartupVolume": [
+          {
+            "value": 0,
+            "label": "默认"
+          },
+          {
+            "value": 1,
+            "label": "-20dB"
+          },
+          {
+            "value": 2,
+            "label": "-25dB"
+          },
+          {
+            "value": 3,
+            "label": "-30dB"
+          },
+          {
+            "value": 4,
+            "label": "-35dB"
+          },
+          {
+            "value": 5,
+            "label": "-40dB"
+          },
+          {
+            "value": 6,
+            "label": "-45dB"
+          },
+          {
+            "value": 7,
+            "label": "-50dB"
+          }
+        ],
+        "input": [
+          {
+            "value": 0,
+            "label": "平衡XLR"
+          },
+          {
+            "value": 1,
+            "label": "模拟RCA"
+          }
+        ],
+        "led_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "启用",
+            "semanticCode": "ON"
+          }
+        ],
+        "os_ratio": [
+          {
+            "value": 0,
+            "label": "NOS"
+          },
+          {
+            "value": 1,
+            "label": "Best"
+          },
+          {
+            "value": 2,
+            "label": "2倍"
+          },
+          {
+            "value": 3,
+            "label": "4倍"
+          },
+          {
+            "value": 4,
+            "label": "8倍"
+          }
+        ],
+        "subwoofer_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "打开",
+            "semanticCode": "ON"
+          }
+        ],
+        "subwoofer_mix_type": [
+          {
+            "value": 0,
+            "label": "单声道 Mono(Mix)"
+          },
+          {
+            "value": 1,
+            "label": "立体声 Stereo"
+          }
+        ],
+        "subwoofer_rate": [
+          {
+            "value": 0,
+            "label": "6dB/oct"
+          },
+          {
+            "value": 1,
+            "label": "12dB/oct"
+          },
+          {
+            "value": 2,
+            "label": "18dB/oct"
+          },
+          {
+            "value": 3,
+            "label": "24dB/oct"
+          },
+          {
+            "value": 4,
+            "label": "30dB/oct"
+          },
+          {
+            "value": 5,
+            "label": "36dB/oct"
+          },
+          {
+            "value": 6,
+            "label": "42dB/oct"
+          },
+          {
+            "value": 7,
+            "label": "48dB/oct"
+          }
+        ]
+      }
     }
   }
 }

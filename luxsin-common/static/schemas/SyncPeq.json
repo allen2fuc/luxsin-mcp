@@ -1,0 +1,101 @@
+{
+    "syncPeq": {
+        "type": "object",
+        "description": "设备当前的耳机 PEQ 状态，包含 EQ 开关、当前选中的预设索引、已保存的预设列表和消息计数。",
+        "properties": {
+            "peqSelect": {
+                "type": "integer",
+                "description": "设备当前选中的 PEQ 预设索引，从 0 开始。0 表示第一项，1 表示第二项。此字段只读，以设备返回值为准。",
+                "minimum": 0
+            },
+            "peqEnable": {
+                "type": "integer",
+                "description": "耳机 PEQ 开关。0 表示关闭 EQ，1 表示启用 EQ。启用后，设备应用当前选中的 PEQ 预设。",
+                "enum": [0, 1]
+            },
+            "peq": {
+                "type": "array",
+                "description": "设备已保存的耳机 PEQ 预设列表。每项描述一套预设，包括耳机信息、目标曲线、前级增益和滤波频段。",
+                "items": {
+                    "type": "object",
+                    "required": [
+                        "name",
+                        "preamp",
+                        "canDel",
+                        "autoPre",
+                        "filters"
+                    ],
+                    "properties": {
+                        "name": {
+                            "type": "string",
+                            "description": "PEQ 预设的显示名称，通常由耳机品牌和型号组成。"
+                        },
+                        "brand": {
+                            "type": "string",
+                            "description": "此预设对应的耳机品牌。"
+                        },
+                        "model": {
+                            "type": "string",
+                            "description": "此预设对应的耳机型号。"
+                        },
+                        "form": {
+                            "type": "string",
+                            "description": "此预设对应的耳机佩戴形式，以设备返回的字符串为准。"
+                        },
+                        "target": {
+                            "type": "string",
+                            "description": "此预设采用的目标曲线名称，以设备返回的字符串为准。"
+                        },
+                        "preamp": {
+                            "type": "number",
+                            "description": "此预设手动设置的前级增益，单位为 dB。建议范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。仅当 autoPre = 0 时生效。"
+                        },
+                        "canDel": {
+                            "type": "integer",
+                            "description": "此预设是否允许删除。0 表示不可删除，1 表示可以删除。此值用于判断是否可以执行删除操作。",
+                            "enum": [0, 1]
+                        },
+                        "autoPre": {
+                            "type": "integer",
+                            "description": "自动前级增益开关。0 表示关闭自动前级增益，使用手动设置的 preamp。1 表示启用自动前级增益，此时手动设置的 preamp 不生效。",
+                            "enum": [0, 1]
+                        },
+                        "filters": {
+                            "type": "array",
+                            "description": "此预设的 10 个滤波频段。每项包含滤波器类型 type、滤波频率 fc、增益 gain 和 Q 值 q。type = 10 表示该频段旁路，频段参数不生效。",
+                            "items": {
+                                "type": "object",
+                                "required": ["type", "fc", "gain", "q"],
+                                "properties": {
+                                    "type": {
+                                        "type": "integer",
+                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF）。",
+                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7]
+                                    },
+                                    "fc": {
+                                        "type": "number",
+                                        "description": "滤波器的频率参数，根据滤波器类型表示中心频率或截止频率。设备值为 20 到 20000 的数值（含两端），单位为 Hz，支持小数。例如，1.5 kHz 对应接口值 1500。展示时，低于 1000 Hz 使用 Hz，达到 1000 Hz 时换算为 kHz，最多显示两位小数。type = 10 时此值不生效。",
+                                        "minimum": 20,
+                                        "maximum": 20000
+                                    },
+                                    "gain": {
+                                        "type": "number",
+                                        "description": "该频段的增益，范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。对使用增益参数的滤波器，正值表示提升，负值表示衰减。type = 10 时此值不生效。"
+                                    },
+                                    "q": {
+                                        "type": "number",
+                                        "description": "该频段的 Q 值，范围为 0.10 到 10.00（含两端），显示时保留两位小数。type = 10 时此值不生效。"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "msgCount": {
+                "type": "integer",
+                "description": "设备报告的消息计数，用于同步页面显示与设备状态。此字段只读。"
+            }
+        }
+    }
+}

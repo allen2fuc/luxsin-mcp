@@ -93,6 +93,33 @@
                 "description": "旋钮熄屏呼吸灯，锁屏后旋钮是否显示呼吸灯的效果：0=开启，1=关闭。",
                 "enum": [0, 1]
             },
+            "led_enable": {
+                "type": "integer",
+                "description": "氛围灯总开关。0 表示关闭氛围灯，1 表示启用氛围灯。",
+                "enum": [0, 1],
+                "default": 0
+            },
+            "led_red": {
+                "type": "integer",
+                "description": "氛围灯红色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "default": 120,
+                "minimum": 0,
+                "maximum": 255
+            },
+            "led_green": {
+                "type": "integer",
+                "description": "氛围灯绿色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "default": 120,
+                "minimum": 0,
+                "maximum": 255
+            },
+            "led_blue": {
+                "type": "integer",
+                "description": "氛围灯蓝色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "default": 120,
+                "minimum": 0,
+                "maximum": 255
+            },
             "language": {
                 "type": "integer",
                 "description": "设备语言设置：0 表示英语（English），1 表示繁体中文（Traditional Chinese），2 表示简体中文（Simplified Chinese）。",
@@ -361,8 +388,8 @@
                                 "properties": {
                                     "type": {
                                         "type": "integer",
-                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF），10 表示旁路（BYPASS）。旁路时 fc、gain 和 q 不生效。",
-                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7, 10]
+                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF）。",
+                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7]
                                     },
                                     "fc": {
                                         "type": "number",

@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from .device import Device
 
-Model = Literal["Luxsin-B9", "Luxsin-X8", "Luxsin-X9"]
+Model = Literal["Luxsin-B9", "Luxsin-BD9", "Luxsin-BH9", "Luxsin-X8", "Luxsin-X9"]
 ENUMS = load_schema("Enums")
 READ = ToolAnnotations(readOnlyHint=True)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False)
@@ -31,7 +31,7 @@ def current_device() -> Device:
 class Filter(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    type: Literal[0, 1, 2, 3, 4, 5, 6, 7, 10]
+    type: Literal[0, 1, 2, 3, 4, 5, 6, 7]
     fc: Annotated[FiniteFloat, Field(ge=20, le=20_000, description="频率，单位 Hz")]
     gain: Annotated[FiniteFloat, Field(ge=-15, le=15, description="增益，单位 dB")]
     q: Annotated[FiniteFloat, Field(ge=0.1, le=10)]
