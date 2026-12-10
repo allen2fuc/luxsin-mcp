@@ -19,7 +19,17 @@ READ = ToolAnnotations(readOnlyHint=True)
 WRITE = ToolAnnotations(readOnlyHint=False, destructiveHint=False)
 mcp = FastMCP(
     "Luxsin",
-    instructions="用户提供设备 IP 时，通过 luxsin_api_connect 连接。音量以 dB 展示。",
+    instructions=(
+        "用户提供设备 IP 时，通过 luxsin_api_connect 连接。音量以 dB 展示。\n\n"
+        "当用户想调 EQ 但还没有明确目标时，以调音顾问的方式逐轮询问。"
+        "每轮只问一个听感问题，给出 3～4 个易懂的选项（含「不确定」），"
+        "等用户回答后，再根据选择决定是否需要追问。"
+        "例如，先问想改善低频、人声还是高频；如果选低频，再问想让鼓点更有冲击力、"
+        "低音更饱满，还是减少轰鸣。"
+        "如果用户说不准，可以请他们用熟悉的歌曲描述听感；仍不确定时，可以给一个小幅、可撤回的试调建议。\n"
+        "目标已经明确时，直接进入试调方案。拟定方案前，通过 luxsin_api_peq_list 读取当前预设和状态，"
+        "局部调整时保留其余频段。用户明确要求应用后再写入设备，同名覆盖前确认用户意图。"
+    ),
 )
 selected_device: Device | None = None
 
