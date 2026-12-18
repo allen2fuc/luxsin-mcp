@@ -5,12 +5,16 @@
         "properties": {
             "peqSelect": {
                 "type": "integer",
-                "description": "设备当前选中的 PEQ 预设索引，从 0 开始。0 表示第一项，1 表示第二项。此字段只读，以设备返回值为准。",
-                "minimum": 0
+                "description": "PEQ 预设索引。从 0 开始，必须小于预设数量。通过选择预设操作切换，不是预设 ID；选中不代表已启用。",
+                "minimum": 0,
+                "x-action": "peqSelect",
+                "x-effectiveWhen": {
+                    "peqEnable": 1
+                }
             },
             "peqEnable": {
                 "type": "integer",
-                "description": "耳机 PEQ 开关。0 表示关闭 EQ，1 表示启用 EQ。启用后，设备应用当前选中的 PEQ 预设。",
+                "description": "耳机 PEQ 开关。0=关闭，1=启用所选预设；不是预设索引。DSP 被旁路时不代表实际生效。",
                 "enum": [0, 1]
             },
             "peq": {
@@ -48,7 +52,12 @@
                         },
                         "preamp": {
                             "type": "number",
-                            "description": "此预设手动设置的前级增益，单位为 dB。建议范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。仅当 autoPre = 0 时生效。"
+                            "description": "此预设手动设置的前级增益，单位为 dB。建议范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。仅当 autoPre = 0 时生效。",
+                            "minimum": -15,
+                            "maximum": 15,
+                            "x-effectiveWhen": {
+                                "autoPre": 0
+                            }
                         },
                         "canDel": {
                             "type": "integer",
@@ -62,39 +71,56 @@
                         },
                         "filters": {
                             "type": "array",
-                            "description": "此预设的 10 个滤波频段。每项包含滤波器类型 type、滤波频率 fc、增益 gain 和 Q 值 q。type = 10 表示该频段旁路，频段参数不生效。",
+                            "description": "PEQ 滤波频段。读取保留原顺序及旁路段，最多 10 段。AI 生成完整方案时提供 10 段，空位用峰值滤波器（type=4、gain=0 dB）。",
                             "items": {
                                 "type": "object",
                                 "required": ["type", "fc", "gain", "q"],
                                 "properties": {
                                     "type": {
                                         "type": "integer",
-                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF）。",
-                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7]
+                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF）。 生成或写入仅允许枚举中的 0～7。读取另识别 10=旁路（ByPass），忽略该段 fc、gain、q；全通会改变相位，不等于旁路。未知类型原样保留，不猜测。",
+                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7],
+                                        "x-readOnlyEnum": [10]
                                     },
                                     "fc": {
                                         "type": "number",
                                         "description": "滤波器的频率参数，根据滤波器类型表示中心频率或截止频率。设备值为 20 到 20000 的数值（含两端），单位为 Hz，支持小数。例如，1.5 kHz 对应接口值 1500。展示时，低于 1000 Hz 使用 Hz，达到 1000 Hz 时换算为 kHz，最多显示两位小数。type = 10 时此值不生效。",
                                         "minimum": 20,
-                                        "maximum": 20000
+                                        "maximum": 20000,
+                                        "x-effectiveWhen": {
+                                            "type": [0, 1, 2, 3, 4, 5, 6, 7]
+                                        }
                                     },
                                     "gain": {
                                         "type": "number",
-                                        "description": "该频段的增益，范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。对使用增益参数的滤波器，正值表示提升，负值表示衰减。type = 10 时此值不生效。"
+                                        "description": "该频段的增益，范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。对使用增益参数的滤波器，正值表示提升，负值表示衰减。type = 10 时此值不生效。",
+                                        "minimum": -15,
+                                        "maximum": 15,
+                                        "x-effectiveWhen": {
+                                            "type": [0, 1, 2, 3, 4, 5, 6, 7]
+                                        }
                                     },
                                     "q": {
                                         "type": "number",
-                                        "description": "该频段的 Q 值，范围为 0.10 到 10.00（含两端），显示时保留两位小数。type = 10 时此值不生效。"
+                                        "description": "该频段的 Q 值，范围为 0.10 到 10.00（含两端），显示时保留两位小数。type = 10 时此值不生效。 对峰值滤波器，Q 越高，影响的频带越窄。",
+                                        "minimum": 0.1,
+                                        "maximum": 10,
+                                        "x-effectiveWhen": {
+                                            "type": [0, 1, 2, 3, 4, 5, 6, 7]
+                                        }
                                     }
                                 }
-                            }
+                            },
+                            "maxItems": 10
                         }
                     }
-                }
+                },
+                "x-action": "peqChange"
             },
             "msgCount": {
                 "type": "integer",
-                "description": "设备报告的消息计数，用于同步页面显示与设备状态。此字段只读。"
+                "description": "设备报告的消息计数，用于同步页面显示与设备状态。此字段只读。",
+                "readOnly": true
             }
         }
     }

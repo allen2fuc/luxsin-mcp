@@ -1,70 +1,117 @@
 {
     "syncData": {
         "type": "object",
-        "description": "完整设备状态快照。字段的生效条件见各自描述。",
+        "description": "设备状态及控制字段。数值为原始设备值，x-display 定义显示换算（原始值 × scale + offset）；上层工具若声明显示单位，不要重复换算。readOnly 仅供读取，writeOnly 为一次性命令；具体可写范围以当前工具为准。",
         "properties": {
             "volume": {
                 "type": "integer",
-                "description": "设备音量。存储值范围为0～200，对应用户显示值范围为-100.0dB～0.0dB。存储值与显示值的换算公式：显示值(dB) = 存储值 / 2 - 100。反向换算公式：存储值 = (显示值(dB) + 100) * 2。调用设备接口时必须使用存储值；向用户展示音量时必须转换为dB，保留1位小数。",
+                "description": "主音量。设备原始整数 0～200 对应 -100.0～0.0 dB，步长 0.5 dB。显示值 = 原始值 ÷ 2 − 100，保留一位小数。例如 -25.0 dB 对应 150。不是开机音量或耳机音量上限。",
                 "minimum": 0,
                 "maximum": 200,
-                "default": 178
+                "default": 178,
+                "x-display": {
+                    "type": "float",
+                    "unit": "dB",
+                    "scale": 0.5,
+                    "offset": -100,
+                    "precision": 1
+                }
             },
             "bt_status": {
                 "type": "integer",
                 "description": "设备当前的蓝牙播放状态。0 表示未连接，1 表示已连接但未播放，2 表示正在通过蓝牙播放。此字段只读。",
-                "enum": [0, 1, 2]
+                "enum": [0, 1, 2],
+                "readOnly": true
             },
             "bt_srcname": {
                 "type": "string",
-                "description": "当前蓝牙音源设备的名称。仅当 bt_status = 2（正在播放）时有效。此字段只读。"
+                "description": "当前蓝牙音源设备的名称。仅当 bt_status = 2（正在播放）时有效。此字段只读。",
+                "readOnly": true,
+                "x-effectiveWhen": {
+                    "bt_status": 2
+                }
             },
             "bt_title": {
                 "type": "string",
-                "description": "当前通过蓝牙播放的曲目名称。仅当 bt_status = 2（正在播放）时有效。此字段只读。"
+                "description": "当前通过蓝牙播放的曲目名称。仅当 bt_status = 2（正在播放）时有效。此字段只读。",
+                "readOnly": true,
+                "x-effectiveWhen": {
+                    "bt_status": 2
+                }
             },
             "bt_artist": {
                 "type": "string",
-                "description": "当前通过蓝牙播放的曲目的艺术家名称。仅当 bt_status = 2（正在播放）时有效。此字段只读。"
+                "description": "当前通过蓝牙播放的曲目的艺术家名称。仅当 bt_status = 2（正在播放）时有效。此字段只读。",
+                "readOnly": true,
+                "x-effectiveWhen": {
+                    "bt_status": 2
+                }
             },
             "bt_play": {
                 "type": "integer",
-                "description": "蓝牙播放／暂停切换命令。仅支持写入 1。bt_status = 1（已连接但未播放）时，写入 1 发起播放。bt_status = 2（正在播放）时，写入 1 暂停播放。",
-                "enum": [1]
+                "description": "蓝牙播放／暂停。只写 1，切换而非设定状态。bt_status=1 时播放，=2 时暂停；未连接或已达目标时勿发送，禁止重复触发。",
+                "enum": [1],
+                "writeOnly": true,
+                "x-requires": {
+                    "*": {
+                        "bt_status": [1, 2]
+                    }
+                }
             },
             "bt_next": {
                 "type": "integer",
-                "description": "蓝牙切歌命令。仅当 bt_status = 2（正在播放）时有效。写入 0 切换到上一曲，写入 1 切换到下一曲。此字段只写。",
-                "enum": [0, 1]
+                "description": "蓝牙切歌。只写命令，0=上一曲，1=下一曲。仅在 bt_status=2（正在播放）时发送。",
+                "enum": [0, 1],
+                "writeOnly": true,
+                "x-requires": {
+                    "*": {
+                        "bt_status": 2
+                    }
+                }
             },
             "peqEnable": {
                 "type": "integer",
-                "description": "控制 EQ 是否生效。0 表示关闭 EQ，1 表示启用 EQ。",
+                "description": "耳机 PEQ 开关。0=关闭，1=启用所选预设；不是预设索引。DSP 被旁路时不代表实际生效。",
                 "enum": [0, 1],
                 "default": 0
             },
             "dsp_enable": {
                 "type": "integer",
-                "description": "控制 DSP 效果是否被旁路。0 表示开启 Bypass，此时 audio_enable = 0（必须关闭）。1 表示关闭 Bypass，允许使用 audio_enable = 1（开启）。",
+                "description": "Bypass。0=开启旁路，跳过 DSP，此时普通音效必须关闭；1=关闭旁路，允许 DSP 处理。不是模拟输入旁路。",
                 "enum": [0, 1],
-                "default": 0
+                "default": 0,
+                "x-requires": {
+                    "0": {
+                        "audio_enable": 0
+                    }
+                },
+                "x-aliases": [
+                    "DSP Bypass",
+                    "数字旁路"
+                ]
             },
             "audio_enable": {
                 "type": "integer",
                 "description": "音效处理总开关。0 表示关闭音效处理，1 表示启用音效处理。仅当 dsp_enable = 1（关闭 Bypass）时，才允许将 audio_enable 设置为 1。",
                 "enum": [0, 1],
-                "default": 0
+                "default": 0,
+                "x-requires": {
+                    "1": {
+                        "dsp_enable": 1
+                    }
+                }
             },
             "peqSelect": {
                 "type": "integer",
-                "description": "设备当前选中的 PEQ 的索引，从 0 开始。0 表示第一个 PEQ，1 表示第二个 PEQ。此字段只读，以设备实际返回的值为准。",
-                "minimum": 0
+                "description": "当前 PEQ 预设索引。只读，0 为第一项；切换请使用 syncPeq 的选择预设操作，不能写入此状态字段。",
+                "minimum": 0,
+                "readOnly": true
             },
             "msgCount": {
                 "type": "integer",
-                "description": "设备报告的消息计数，用于同步页面上的设置值和设备状态。此字段只读。"
+                "description": "设备报告的消息计数，用于同步页面上的设置值和设备状态。此字段只读。",
+                "readOnly": true
             },
-
             "input": {
                 "type": "integer",
                 "description": "设备音频输入端口：0=平衡XLR，1=模拟RCA。",
@@ -77,7 +124,6 @@
                 "enum": [0, 1, 2, 3],
                 "default": 2
             },
-
             "screenLight": {
                 "type": "integer",
                 "description": "屏幕亮度：调节屏幕的整体亮度：0=较亮，1=中等，2=较暗。",
@@ -97,24 +143,33 @@
             },
             "led_red": {
                 "type": "integer",
-                "description": "氛围灯红色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "description": "氛围灯红色分量。RGB 强度 0～255，仅当 led_enable=1 时生效；不控制屏幕或旋钮亮度。",
                 "default": 120,
                 "minimum": 0,
-                "maximum": 255
+                "maximum": 255,
+                "x-effectiveWhen": {
+                    "led_enable": 1
+                }
             },
             "led_green": {
                 "type": "integer",
-                "description": "氛围灯绿色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "description": "氛围灯绿色分量。RGB 强度 0～255，仅当 led_enable=1 时生效；不控制屏幕或旋钮亮度。",
                 "default": 120,
                 "minimum": 0,
-                "maximum": 255
+                "maximum": 255,
+                "x-effectiveWhen": {
+                    "led_enable": 1
+                }
             },
             "led_blue": {
                 "type": "integer",
-                "description": "氛围灯蓝色，仅当 led_enable = 1（启用 氛围灯）时，所选灯颜色才会生效。",
+                "description": "氛围灯蓝色分量。RGB 强度 0～255，仅当 led_enable=1 时生效；不控制屏幕或旋钮亮度。",
                 "default": 120,
                 "minimum": 0,
-                "maximum": 255
+                "maximum": 255,
+                "x-effectiveWhen": {
+                    "led_enable": 1
+                }
             },
             "buttonLight": {
                 "type": "integer",
@@ -148,17 +203,19 @@
             },
             "device": {
                 "type": "string",
-                "description": "设备报告的名称。只读，通常为 Luxsin-X9，以设备实际返回的值为准。"
+                "description": "设备型号。只读，本定义适用于 Luxsin-BH9，以设备实际返回值为准。",
+                "readOnly": true
             },
             "mac": {
                 "type": "string",
-                "description": "设备报告的 MAC 地址，用于标识设备。此字段只读。"
+                "description": "设备报告的 MAC 地址，用于标识设备。此字段只读。",
+                "readOnly": true
             },
             "version": {
                 "type": "integer",
-                "description": "设备当前固件版本号，只读字段（Read-only）。仅用于获取和展示设备版本信息，不允许修改、设置或作为设备控制参数。"
+                "description": "设备当前固件版本号，只读字段（Read-only）。仅用于获取和展示设备版本信息，不允许修改、设置或作为设备控制参数。",
+                "readOnly": true
             },
-
             "vu": {
                 "type": "integer",
                 "description": "VU表编号，从0开始计数：0=VU1，1=VU2，...，16=VU17。",
@@ -168,22 +225,36 @@
             },
             "vu_count": {
                 "type": "integer",
-                "description": "设备支持的 VU 表样式总数。只读，以设备实际返回的值为准。切换 VU 表样式时使用 vu 字段。"
+                "description": "设备支持的 VU 表样式总数。只读，以设备实际返回的值为准。切换 VU 表样式时使用 vu 字段。",
+                "readOnly": true
             },
-
             "balance": {
                 "type": "integer",
-                "description": "左右声道平衡。设备接口使用 -150 到 150 的整数，对应显示值 -15.0 到 15.0，显示步长为 0.1。设置时，将用户指定的显示值乘以 10，向设备传入换算后的整数。查询时，将设备返回值除以 10，保留一位小数展示。例如，设置 -3.5 时传入 -35。",
+                "description": "左右声道平衡。设备原始整数 -150～150 对应 -15.0～15.0 dB，步长 0.1 dB；显示值 = 原始值 ÷ 10。0 为平衡，未定义正负对应方向时不得猜测。",
                 "minimum": -150,
                 "maximum": 150,
-                "default": 0
+                "default": 0,
+                "x-display": {
+                    "type": "float",
+                    "unit": "dB",
+                    "scale": 0.1,
+                    "offset": 0,
+                    "precision": 1
+                }
             },
             "vuSensor": {
                 "type": "integer",
                 "description": "VU 表灵敏度。设备接口使用 -40 到 40 的整数存储值，对应显示值 -20.0 到 20.0，显示步长为 0.5。读取后，将存储值除以 2，保留一位小数向用户展示。设置时，将用户指定的显示值乘以 2，向设备传入换算后的整数。例如，用户设置 2.5 时，传入 5。",
                 "minimum": -40,
                 "maximum": 40,
-                "default": 0
+                "default": 0,
+                "x-display": {
+                    "type": "float",
+                    "unit": null,
+                    "scale": 0.5,
+                    "offset": 0,
+                    "precision": 1
+                }
             },
             "os_ratio": {
                 "type": "integer",
@@ -198,7 +269,7 @@
             },
             "soundStep": {
                 "type": "integer",
-                "description": "页面上的音量调节步长，表示每提高或降低一档时音量变化的大小。0 表示 0.5 dB，1 表示 1 dB，2 表示 2 dB，3 表示 3 dB。",
+                "description": "音量步进。0=0.5 dB，1=1 dB，2=2 dB，3=3 dB。表示每档变化量，不是绝对音量设置的最大变化限制。",
                 "enum": [0, 1, 2, 3],
                 "default": 1
             },
@@ -232,8 +303,6 @@
                 "enum": [0, 1, 2, 3, 4, 5, 6],
                 "default": 0
             },
-
-
             "effect_enable": {
                 "type": "integer",
                 "description": "风格预设开关。0 表示关闭风格预设，1 表示启用由 effect_value 选中的风格预设。",
@@ -244,7 +313,10 @@
                 "type": "integer",
                 "description": "风格样式值。仅当 effect_enable = 1（启用 Effect）时，所选预设才会生效。0=古典，1=舞曲，2=流行，3=雷鬼，4=现场，5=摇滚，6=柔和，7=电子乐，8=俱乐部，9=全低音，10=全高音，11=耳机，12=大厅，13=聚合，14=斯卡，15=慢摇。",
                 "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "effect_enable": 1
+                }
             },
             "width_enable": {
                 "type": "integer",
@@ -257,7 +329,10 @@
                 "description": "声场宽度的设定值，必须为 0 到 100 的整数（含 0 和 100）。仅当 width_enable = 1（启用声场宽度调节）时，此设定值才会生效。",
                 "minimum": 0,
                 "maximum": 100,
-                "default": 25
+                "default": 25,
+                "x-effectiveWhen": {
+                    "width_enable": 1
+                }
             },
             "crossfeed_enable": {
                 "type": "integer",
@@ -269,21 +344,46 @@
                 "type": "integer",
                 "description": "选择交叉反馈模式。仅当 crossfeed_enable = 1（启用交叉反馈）时，所选模式才会生效。0 表示 Default（700 Hz，4.5 dB），1 表示 Popular（700 Hz，6 dB），2 表示 Relax（650 Hz，9.5 dB），3 表示 Custom（使用自定义中心频率和增益）。",
                 "enum": [0, 1, 2, 3],
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "crossfeed_enable": 1
+                }
             },
             "crossfeed_custom_fc": {
                 "type": "integer",
                 "description": "交叉反馈 Custom 模式的截止频率。设备接口接收 500 到 1000 的整数，单位为 Hz，包含两端。仅当 crossfeed_enable = 1（启用交叉反馈）且 crossfeed_value = 3（选择 Custom 模式）时生效。",
                 "minimum": 500,
                 "maximum": 1000,
-                "default": 700
+                "default": 700,
+                "x-effectiveWhen": {
+                    "crossfeed_enable": 1,
+                    "crossfeed_value": 3
+                },
+                "x-display": {
+                    "type": "int",
+                    "unit": "Hz",
+                    "scale": 1,
+                    "offset": 0,
+                    "precision": 0
+                }
             },
             "crossfeed_custom_gain": {
                 "type": "integer",
                 "description": "交叉反馈 Custom 模式的衰减量。设备接口接收 10 到 150 的整数，包含两端，对应显示值 1.0 到 15.0 dB。设置时，将用户指定的衰减量（dB）乘以 10 后传入，例如衰减 4.5 dB 时传入 45。查询时，将设备返回值除以 10，以一位小数显示。仅当 crossfeed_enable = 1（启用交叉反馈）且 crossfeed_value = 3（选择 Custom 模式）时生效。",
                 "minimum": 10,
                 "maximum": 150,
-                "default": 60
+                "default": 60,
+                "x-effectiveWhen": {
+                    "crossfeed_enable": 1,
+                    "crossfeed_value": 3
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "dB",
+                    "scale": 0.1,
+                    "offset": 0,
+                    "precision": 1
+                }
             },
             "color_enable": {
                 "type": "integer",
@@ -296,21 +396,51 @@
                 "description": "音调调节的低音增益。仅当 color_enable = 1 时生效。设备接口接收 -100 到 100 的整数（含两端），对应显示值 -10.0 到 10.0，步长为 0.1。设置时，将显示值乘以 10 后传入，例如设置 -2.5 时传入 -25。查询时，将返回值除以 10，保留一位小数显示。",
                 "minimum": -100,
                 "maximum": 100,
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "color_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "dB",
+                    "scale": 0.1,
+                    "offset": 0,
+                    "precision": 1
+                }
             },
             "color_mid_gain": {
                 "type": "integer",
                 "description": "音调调节的中音增益。仅当 color_enable = 1 时生效。设备接口接收 -100 到 100 的整数（含两端），对应显示值 -10.0 到 10.0，步长为 0.1。设置时，将显示值乘以 10 后传入。查询时，将返回值除以 10，保留一位小数显示。",
                 "minimum": -100,
                 "maximum": 100,
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "color_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "dB",
+                    "scale": 0.1,
+                    "offset": 0,
+                    "precision": 1
+                }
             },
             "color_treble_gain": {
                 "type": "integer",
                 "description": "音调调节的高音增益。仅当 color_enable = 1 时生效。设备接口接收 -100 到 100 的整数（含两端），对应显示值 -10.0 到 10.0，步长为 0.1。设置时，将显示值乘以 10 后传入。查询时，将返回值除以 10，保留一位小数显示。",
                 "minimum": -100,
                 "maximum": 100,
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "color_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "dB",
+                    "scale": 0.1,
+                    "offset": 0,
+                    "precision": 1
+                }
             },
             "loudness_enable": {
                 "type": "integer",
@@ -323,21 +453,44 @@
                 "description": "响度补偿的低音增益。仅当 loudness_enable = 1 时生效。接口接收 0 到 100 的整数（含两端），对应显示值 0.0 到 10.0。设置时将显示值乘以 10 后传入，例如 2.5 传入 25。查询时将返回值除以 10，保留一位小数显示。",
                 "minimum": 0,
                 "maximum": 100,
-                "default": 70
+                "default": 70,
+                "x-effectiveWhen": {
+                    "loudness_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "dB",
+                    "scale": 0.1,
+                    "offset": 0,
+                    "precision": 1
+                }
             },
             "loudness_treble_gain": {
                 "type": "integer",
                 "description": "响度补偿的高音增益。仅当 loudness_enable = 1 时生效。接口接收 0 到 100 的整数（含两端），对应显示值 0.0 到 10.0。设置时将显示值乘以 10 后传入。查询时将返回值除以 10，保留一位小数显示。",
                 "minimum": 0,
                 "maximum": 100,
-                "default": 70
+                "default": 70,
+                "x-effectiveWhen": {
+                    "loudness_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "dB",
+                    "scale": 0.1,
+                    "offset": 0,
+                    "precision": 1
+                }
             },
             "loudness_threshold_gain": {
                 "type": "integer",
                 "description": "响度补偿的阈值。仅当 loudness_enable = 1 时生效。接口接收 -30 到 0 的整数（含两端）。",
                 "minimum": -30,
                 "maximum": 0,
-                "default": -15
+                "default": -15,
+                "x-effectiveWhen": {
+                    "loudness_enable": 1
+                }
             },
             "subwoofer_enable": {
                 "type": "integer",
@@ -350,54 +503,120 @@
                 "description": "低音炮输出的截止频率，必须为 40 到 300 的整数（含两端），单位为 Hz。仅当 subwoofer_enable = 1 时生效。",
                 "minimum": 40,
                 "maximum": 300,
-                "default": 70
+                "default": 70,
+                "x-effectiveWhen": {
+                    "subwoofer_enable": 1
+                },
+                "x-display": {
+                    "type": "int",
+                    "unit": "Hz",
+                    "scale": 1,
+                    "offset": 0,
+                    "precision": 0
+                }
             },
             "subwoofer_rate": {
                 "type": "integer",
                 "description": "低音炮输出的滤波衰减斜率。仅当 subwoofer_enable = 1 时生效。0=6 dB/oct，1=12 dB/oct，2=18 dB/oct，3=24 dB/oct，4=30 dB/oct，5=36 dB/oct，6=42 dB/oct，7=48 dB/oct。",
                 "enum": [0, 1, 2, 3, 4, 5, 6, 7],
-                "default": 1
+                "default": 1,
+                "x-effectiveWhen": {
+                    "subwoofer_enable": 1
+                }
             },
             "subwoofer_gain": {
                 "type": "integer",
                 "description": "低音炮输出增益，必须为 -15 到 15 的整数（含两端），单位为 dB。仅当 subwoofer_enable = 1 时生效。",
                 "minimum": -15,
                 "maximum": 15,
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "subwoofer_enable": 1
+                },
+                "x-display": {
+                    "type": "int",
+                    "unit": "dB",
+                    "scale": 1,
+                    "offset": 0,
+                    "precision": 0
+                }
             },
             "subwoofer_mix_type": {
                 "type": "integer",
                 "description": "低音炮输出模式。仅当 subwoofer_enable = 1 时生效。0 表示单声道混合（Mono Mix），1 表示立体声（Stereo）。",
                 "enum": [0, 1],
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "subwoofer_enable": 1
+                }
             },
             "subwoofer_delay_main": {
                 "type": "integer",
                 "description": "左主音箱输出的延时。仅当 subwoofer_enable = 1（启用低音炮输出）时生效。设备接口接收 0 到 1920 的整数（含两端），对应 0.00 到 40.00 ms。按时间设置时传入 round(毫秒数 × 48)。按等效距离设置时，先将厘米数除以 34，再按时间换算。查询时，用接口值除以 48 得到毫秒数，再乘以 34 得到等效距离（0.0 到 1360.0 cm）。时间保留两位小数，距离保留一位小数。等效距离由延时换算，设备只存储延时。",
                 "minimum": 0,
                 "maximum": 1920,
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "subwoofer_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "ms",
+                    "scale": 0.020833333333333332,
+                    "offset": 0,
+                    "precision": 2
+                }
             },
             "subwoofer_delay": {
                 "type": "integer",
                 "description": "左低音炮输出的延时。仅当 subwoofer_enable = 1（启用低音炮输出）时生效。设备接口接收 0 到 1920 的整数（含两端），对应 0.00 到 40.00 ms。按时间设置时传入 round(毫秒数 × 48)。按等效距离设置时，先将厘米数除以 34，再按时间换算。查询时，用接口值除以 48 得到毫秒数，再乘以 34 得到等效距离（0.0 到 1360.0 cm）。时间保留两位小数，距离保留一位小数。等效距离由延时换算，设备只存储延时。",
                 "minimum": 0,
                 "maximum": 1920,
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "subwoofer_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "ms",
+                    "scale": 0.020833333333333332,
+                    "offset": 0,
+                    "precision": 2
+                }
             },
             "subwoofer_delay_main_r": {
                 "type": "integer",
                 "description": "右主音箱输出的延时。仅当 subwoofer_enable = 1（启用低音炮输出）时生效。设备接口接收 0 到 1920 的整数（含两端），对应 0.00 到 40.00 ms。按时间设置时传入 round(毫秒数 × 48)。按等效距离设置时，先将厘米数除以 34，再按时间换算。查询时，用接口值除以 48 得到毫秒数，再乘以 34 得到等效距离（0.0 到 1360.0 cm）。时间保留两位小数，距离保留一位小数。等效距离由延时换算，设备只存储延时。",
                 "minimum": 0,
                 "maximum": 1920,
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "subwoofer_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "ms",
+                    "scale": 0.020833333333333332,
+                    "offset": 0,
+                    "precision": 2
+                }
             },
             "subwoofer_delay_r": {
                 "type": "integer",
                 "description": "右低音炮输出的延时。仅当 subwoofer_enable = 1（启用低音炮输出）时生效。设备接口接收 0 到 1920 的整数（含两端），对应 0.00 到 40.00 ms。按时间设置时传入 round(毫秒数 × 48)。按等效距离设置时，先将厘米数除以 34，再按时间换算。查询时，用接口值除以 48 得到毫秒数，再乘以 34 得到等效距离（0.0 到 1360.0 cm）。时间保留两位小数，距离保留一位小数。等效距离由延时换算，设备只存储延时。",
                 "minimum": 0,
                 "maximum": 1920,
-                "default": 0
+                "default": 0,
+                "x-effectiveWhen": {
+                    "subwoofer_enable": 1
+                },
+                "x-display": {
+                    "type": "float",
+                    "unit": "ms",
+                    "scale": 0.020833333333333332,
+                    "offset": 0,
+                    "precision": 2
+                }
             }
         }
     },
@@ -407,12 +626,16 @@
         "properties": {
             "peqSelect": {
                 "type": "integer",
-                "description": "设备当前选中的 PEQ 预设索引，从 0 开始。0 表示第一项，1 表示第二项。此字段只读，以设备返回值为准。",
-                "minimum": 0
+                "description": "PEQ 预设索引。从 0 开始，必须小于预设数量。通过选择预设操作切换，不是预设 ID；选中不代表已启用。",
+                "minimum": 0,
+                "x-action": "peqSelect",
+                "x-effectiveWhen": {
+                    "peqEnable": 1
+                }
             },
             "peqEnable": {
                 "type": "integer",
-                "description": "耳机 PEQ 开关。0 表示关闭 EQ，1 表示启用 EQ。启用后，设备应用当前选中的 PEQ 预设。",
+                "description": "耳机 PEQ 开关。0=关闭，1=启用所选预设；不是预设索引。DSP 被旁路时不代表实际生效。",
                 "enum": [0, 1]
             },
             "peq": {
@@ -450,7 +673,12 @@
                         },
                         "preamp": {
                             "type": "number",
-                            "description": "此预设手动设置的前级增益，单位为 dB。建议范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。仅当 autoPre = 0 时生效。"
+                            "description": "此预设手动设置的前级增益，单位为 dB。建议范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。仅当 autoPre = 0 时生效。",
+                            "minimum": -15,
+                            "maximum": 15,
+                            "x-effectiveWhen": {
+                                "autoPre": 0
+                            }
                         },
                         "canDel": {
                             "type": "integer",
@@ -464,39 +692,56 @@
                         },
                         "filters": {
                             "type": "array",
-                            "description": "此预设的 10 个滤波频段。每项包含滤波器类型 type、滤波频率 fc、增益 gain 和 Q 值 q。type = 10 表示该频段旁路，频段参数不生效。",
+                            "description": "PEQ 滤波频段。读取保留原顺序及旁路段，最多 10 段。AI 生成完整方案时提供 10 段，空位用峰值滤波器（type=4、gain=0 dB）。",
                             "items": {
                                 "type": "object",
                                 "required": ["type", "fc", "gain", "q"],
                                 "properties": {
                                     "type": {
                                         "type": "integer",
-                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF）。",
-                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7]
+                                        "description": "滤波器类型。0 表示低通（LOW_PASS / LPF），1 表示高通（HIGH_PASS / HPF），2 表示带通（BAND_PASS / BPF），3 表示陷波（NOTCH），4 表示峰值（PEAKING / PEAK），5 表示低架（LOW_SHELF / LSHELF），6 表示高架（HIGH_SHELF / HSHELF），7 表示全通（ALL_PASS / APF）。 生成或写入仅允许枚举中的 0～7。读取另识别 10=旁路（ByPass），忽略该段 fc、gain、q；全通会改变相位，不等于旁路。未知类型原样保留，不猜测。",
+                                        "enum": [0, 1, 2, 3, 4, 5, 6, 7],
+                                        "x-readOnlyEnum": [10]
                                     },
                                     "fc": {
                                         "type": "number",
                                         "description": "滤波器的频率参数，根据滤波器类型表示中心频率或截止频率。设备值为 20 到 20000 的数值（含两端），单位为 Hz，支持小数。例如，1.5 kHz 对应接口值 1500。展示时，低于 1000 Hz 使用 Hz，达到 1000 Hz 时换算为 kHz，最多显示两位小数。type = 10 时此值不生效。",
                                         "minimum": 20,
-                                        "maximum": 20000
+                                        "maximum": 20000,
+                                        "x-effectiveWhen": {
+                                            "type": [0, 1, 2, 3, 4, 5, 6, 7]
+                                        }
                                     },
                                     "gain": {
                                         "type": "number",
-                                        "description": "该频段的增益，范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。对使用增益参数的滤波器，正值表示提升，负值表示衰减。type = 10 时此值不生效。"
+                                        "description": "该频段的增益，范围为 -15.0 到 15.0 dB（含两端），显示时保留一位小数。对使用增益参数的滤波器，正值表示提升，负值表示衰减。type = 10 时此值不生效。",
+                                        "minimum": -15,
+                                        "maximum": 15,
+                                        "x-effectiveWhen": {
+                                            "type": [0, 1, 2, 3, 4, 5, 6, 7]
+                                        }
                                     },
                                     "q": {
                                         "type": "number",
-                                        "description": "该频段的 Q 值，范围为 0.10 到 10.00（含两端），显示时保留两位小数。type = 10 时此值不生效。"
+                                        "description": "该频段的 Q 值，范围为 0.10 到 10.00（含两端），显示时保留两位小数。type = 10 时此值不生效。 对峰值滤波器，Q 越高，影响的频带越窄。",
+                                        "minimum": 0.1,
+                                        "maximum": 10,
+                                        "x-effectiveWhen": {
+                                            "type": [0, 1, 2, 3, 4, 5, 6, 7]
+                                        }
                                     }
                                 }
-                            }
+                            },
+                            "maxItems": 10
                         }
                     }
-                }
+                },
+                "x-action": "peqChange"
             },
             "msgCount": {
                 "type": "integer",
-                "description": "设备报告的消息计数，用于同步页面显示与设备状态。此字段只读。"
+                "description": "设备报告的消息计数，用于同步页面显示与设备状态。此字段只读。",
+                "readOnly": true
             }
         }
     }

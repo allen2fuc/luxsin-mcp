@@ -450,6 +450,24 @@
           "value": 1,
           "label": "反向"
         }
+      ],
+      "bt_play": [
+        {
+          "value": 1,
+          "label": "播放／暂停"
+        }
+      ],
+      "led_enable": [
+        {
+          "value": 0,
+          "label": "关闭",
+          "semanticCode": "OFF"
+        },
+        {
+          "value": 1,
+          "label": "启用",
+          "semanticCode": "ON"
+        }
       ]
     },
     "syncPeq": {
@@ -468,12 +486,12 @@
       "peq[].autoPre": [
         {
           "value": 0,
-          "label": "关闭自动预设",
+          "label": "关闭自动前级增益",
           "semanticCode": "OFF"
         },
         {
           "value": 1,
-          "label": "启用自动预设",
+          "label": "启用自动前级增益",
           "semanticCode": "ON"
         }
       ],
@@ -531,7 +549,16 @@
         {
           "value": 10,
           "label": "BYPASS",
-          "semanticCode": "BYPASS"
+          "semanticCode": "BYPASS",
+          "readOnly": true,
+          "parameters": {
+            "bypass": true,
+            "inactive_fields": [
+              "fc",
+              "gain",
+              "q"
+            ]
+          }
         }
       ]
     }
@@ -640,7 +667,7 @@
           },
           {
             "value": 4,
-            "label": "去重强调"
+            "label": "去加重（De-emphasis）"
           },
           {
             "value": 5,
@@ -1081,17 +1108,23 @@
             "value": 1,
             "label": "UAC 1.0"
           }
+        ],
+        "virtual_room_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "启用",
+            "semanticCode": "ON"
+          }
         ]
       }
     },
     "Luxsin-BD9": {
       "syncData": {
-        "bt_play": [
-          {
-            "value": 1,
-            "label": "播放／暂停"
-          }
-        ],
         "hdmiType": [
           {
             "value": 0,
@@ -1168,18 +1201,6 @@
           {
             "value": 8,
             "label": "U盘"
-          }
-        ],
-        "led_enable": [
-          {
-            "value": 0,
-            "label": "关闭",
-            "semanticCode": "OFF"
-          },
-          {
-            "value": 1,
-            "label": "启用",
-            "semanticCode": "ON"
           }
         ],
         "os_ratio": [
@@ -1289,12 +1310,6 @@
     },
     "Luxsin-BH9": {
       "syncData": {
-        "bt_play": [
-          {
-            "value": 1,
-            "label": "播放／暂停"
-          }
-        ],
         "hpMaxVolume": [
           {
             "value": 0,
@@ -1394,18 +1409,6 @@
           {
             "value": 1,
             "label": "模拟RCA"
-          }
-        ],
-        "led_enable": [
-          {
-            "value": 0,
-            "label": "关闭",
-            "semanticCode": "OFF"
-          },
-          {
-            "value": 1,
-            "label": "启用",
-            "semanticCode": "ON"
           }
         ],
         "os_ratio": [

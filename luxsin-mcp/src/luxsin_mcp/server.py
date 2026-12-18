@@ -7,9 +7,10 @@ from typing import Annotated, Any, Literal
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
 from luxsin_common.product_schemas import load_schema
+from luxsin_common.device_rules import check_dependencies, dependencies, processing_status
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
-from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator
 
 from .device import Device
 
@@ -28,7 +29,7 @@ mcp = FastMCP(
         "低音更饱满，还是减少轰鸣。"
         "如果用户说不准，可以请他们用熟悉的歌曲描述听感；仍不确定时，可以给一个小幅、可撤回的试调建议。\n"
         "目标已经明确时，直接进入试调方案。拟定方案前，通过 luxsin_api_peq_list 读取当前预设和状态，"
-        "局部调整时保留其余频段。用户明确要求应用后再写入设备，同名覆盖前确认用户意图。"
+        "局部调整时保留其余频段及位置。读取 type=10 是旁路，不计入频响，不能写入或用全通代替。生成新方案时未指定复用的旁路位改用 type=4、gain=0，保留合法频率和 Q，否则用 1000 Hz、Q=1，并说明转换。未知类型保留原值，不猜测、不覆盖。用户明确要求应用后再写入设备，同名覆盖前确认用户意图。"
     ),
 )
 selected_device: Device | None = None
@@ -41,10 +42,20 @@ def current_device() -> Device:
 class Filter(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    type: Literal[0, 1, 2, 3, 4, 5, 6, 7]
+    type: Literal[0, 1, 2, 3, 4, 5, 6, 7] = Field(
+        description="仅生成 0～7；7 是全通。10=ByPass 仅限读取，不得写入。"
+    )
     fc: Annotated[FiniteFloat, Field(ge=20, le=20_000, description="频率，单位 Hz")]
     gain: Annotated[FiniteFloat, Field(ge=-15, le=15, description="增益，单位 dB")]
     q: Annotated[FiniteFloat, Field(ge=0.1, le=10)]
+
+
+    @field_validator("type", mode="before")
+    @classmethod
+    def integer_code(cls, value):
+        if type(value) is not int:
+            raise ValueError("滤波器类型必须为整数枚举")
+        return value
 
 
 class Preset(BaseModel):
@@ -52,7 +63,7 @@ class Preset(BaseModel):
 
     name: Annotated[str, Field(min_length=1)]
     autoPre: Literal[0, 1]
-    preamp: FiniteFloat
+    preamp: Annotated[FiniteFloat, Field(ge=-15, le=15, description="手动前级增益（dB），autoPre=0 时生效")]
     canDel: Literal[0, 1]
     filters: Annotated[list[Filter], Field(max_length=10)]
     brand: str | None = None
@@ -127,8 +138,13 @@ async def luxsin_api_schema(
 
 @mcp.tool(annotations=READ)
 async def luxsin_api_status() -> dict[str, Any]:
-    """读取 syncData 状态快照。向用户展示音量时使用 volume_db，保留一位小数。"""
-    state = await current_device().read("syncData")
+    """读取 syncData 状态快照。向用户展示音量时使用 volume_db，保留一位小数。虚拟空间状态 active=生效、bypassed=已配置但被旁路、disabled=禁用、unknown/conflict=无法判断，请告知用户，勿自行修复。"""
+    device = current_device()
+    state = await device.read("syncData")
+    if state.get("device") == "Luxsin-B9":
+        if processing_status(state) in ("unknown", "conflict"):
+            state = await device.read("syncData")
+        state["virtual_room_status"] = processing_status(state)
     volume = state.get("volume")
     if type(volume) is int and 0 <= volume <= 200:
         state["volume_db"] = volume / 2 - 100
@@ -166,7 +182,7 @@ async def luxsin_api_settings(
         dict[str, Annotated[int, Field(strict=True)]], Field(min_length=1)
     ],
 ) -> dict[str, bool]:
-    """按当前机型 schema 批量修改设备设置。请先查询字段和枚举。音量和 PEQ 选择有专用工具。"""
+    """按当前机型 schema 传设备原始整数或枚举码。请先查询状态及依赖，取得授权后一次传齐，绝不自动联动。音量和 PEQ 选择使用专用工具。"""
     device = current_device()
     state = await device.read("syncData")
     properties = product_schema(state.get("device"))["syncData"]["properties"]
@@ -175,7 +191,7 @@ async def luxsin_api_settings(
         if (
             field is None
             or field.get("readOnly")
-            or "只读" in field.get("description", "")
+            or field.get("x-action") or field.get("type") != "integer"
             or key == "volume"
         ):
             raise ValueError(f"此工具不支持设置字段 {key}")
@@ -183,21 +199,23 @@ async def luxsin_api_settings(
             Draft202012Validator(field).validate(value)
         except ValidationError as exc:
             raise ValueError(f"{key}: {exc.message}") from exc
-    if (
-        settings.get("audio_enable") == 1
-        and settings.get("dsp_enable", state.get("dsp_enable")) != 1
-    ):
-        raise ValueError("启用 audio_enable 需要 dsp_enable=1")
-    if "bt_play" in settings and state.get("bt_status") not in (1, 2):
-        raise ValueError("蓝牙播放需要已连接的设备")
-    if "bt_next" in settings and state.get("bt_status") != 2:
-        raise ValueError("蓝牙切歌需要正在播放")
+    refs = {ref for _, ref, _ in dependencies(properties, settings)}
+    incomplete = any(type(state.get(k)) is not int or state[k] not in properties[k]["enum"] for k in refs - settings.keys())
+    linked = {"virtual_room_enable", "dsp_enable", "audio_enable", "fir_enable"}.intersection(settings)
+    if incomplete or (linked and state["device"] == "Luxsin-B9" and processing_status(state) == "conflict"):
+        refreshed = await device.read("syncData")
+        if refreshed.get("device") != state["device"] or refreshed.get("mac") != state.get("mac"):
+            raise ValueError("设备已变化，请重新读取设备状态")
+        state = refreshed
+    check_dependencies(properties, settings, state)
+    if linked and state["device"] == "Luxsin-B9" and processing_status({**state, **settings}) == "conflict":
+        raise ValueError("音效状态冲突，请明确选择普通音效或虚拟空间，并核对 DSP 旁路状态")
     return await device.settings(settings)
 
 
 @mcp.tool(annotations=READ)
 async def luxsin_api_peq_list() -> dict[str, Any]:
-    """读取 PEQ 快照、当前索引、开关和全部预设，将滤波器列表展开为 JSON 数组。"""
+    """读取 PEQ 快照、当前索引、开关和全部预设，将滤波器列表展开为 JSON 数组。10=ByPass，忽略对应 fc/gain/q；其他未知类型原样保留，不推测。"""
     state = await current_device().read("syncPeq")
     for preset in state.get("peq", []):
         if isinstance(preset.get("filters"), str):
