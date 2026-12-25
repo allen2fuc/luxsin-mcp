@@ -3,7 +3,7 @@ import os
 from typing import Any
 
 import httpx
-from luxsin_common.crypto import decode_response, encoded_response
+from luxsin_mcp._common.crypto import decode_response, encoded_response
 
 CGI = "/dev/info.cgi"
 WRITE_RESPONSES = {"OK", "<html><body>Settings updated</body></html>"}

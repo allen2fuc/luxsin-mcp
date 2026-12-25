@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Read and control Luxsin B9, X8, and X9 devices through MCP. The server receives MCP calls over stdio and communicates with devices over HTTP. Model definitions and options come from `luxsin-common/static/schemas`.
+Read and control Luxsin B9, BD9, BH9, X8, and X9 devices through MCP. The server receives MCP calls over stdio and communicates with devices over HTTP. The distribution includes the model definitions and options.
 
 ```text
 MCP client <-- stdio --> Luxsin MCP Server <-- HTTP --> Luxsin device
@@ -27,9 +27,7 @@ Run `uvx luxsin-mcp` or add the configuration below to your MCP client. uvx inst
 
 ## Install from GitHub
 
-The browser URL includes `/tree/main/luxsin-mcp`. The uvx configuration below uses the Git repository URL and selects each package with `#subdirectory=`. [MCP server source on GitHub](https://github.com/allen2fuc/luxsin-mcp/tree/main/luxsin-mcp)
-
-Install from the `allen2fuc/luxsin-mcp` GitHub repository. The `--with` argument installs the dependency from the `luxsin-common/` subdirectory, and `--from` installs the MCP server from the `luxsin-mcp/` subdirectory of the same repository.
+Starting with 0.2.0, install from the repository root. Replace the old `--with` and both `#subdirectory` arguments with the configuration below. PyPI users need no changes.
 
 ```json
 {
@@ -38,8 +36,7 @@ Install from the `allen2fuc/luxsin-mcp` GitHub repository. The `--with` argument
       "command": "uvx",
       "args": [
         "--python", "3.13",
-        "--with", "git+https://github.com/allen2fuc/luxsin-mcp.git#subdirectory=luxsin-common",
-        "--from", "git+https://github.com/allen2fuc/luxsin-mcp.git#subdirectory=luxsin-mcp",
+        "--from", "git+https://github.com/allen2fuc/luxsin-mcp.git",
         "luxsin-mcp"
       ]
     }
@@ -47,11 +44,11 @@ Install from the `allen2fuc/luxsin-mcp` GitHub repository. The `--with` argument
 }
 ```
 
-To pin a release, add the same tag after `.git` in both URLs, for example `.git@v0.1.0#subdirectory=luxsin-mcp`.
+To pin a release, append `@v0.2.0` to `.git`. The `legacy-dual-package` tag preserves the old layout. See the [changelog](CHANGELOG.md).
 
 ## Run from local source
 
-From the monorepo, enter the `luxsin-mcp` directory and use Python 3.13 or later.
+In the project root containing `pyproject.toml`, use Python 3.13 or later.
 
 ```sh
 uv sync
@@ -87,3 +84,5 @@ Example stdio MCP client configuration follows.
 | `luxsin_api_peq_list` | Get a PEQ snapshot and all presets, decoding filter lists returned as JSON strings |
 | `luxsin_api_peq_select` | Select a preset by zero-based index |
 | `luxsin_api_peq_save` / `luxsin_api_peq_remove` | Save, update, or delete presets by name |
+
+On B9 and BD9, `virtual_room_status` reports `active`, `bypassed`, `disabled`, `unknown` or `conflict`. FIR requires ordinary audio processing, which cannot run alongside virtual room processing. If required state is missing, check the firmware rather than guessing switch values.

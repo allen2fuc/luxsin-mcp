@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-通过 MCP 读取和控制 Luxsin B9、X8、X9 的设备状态、音量和 PEQ。服务通过 stdio 接收 MCP 调用，通过 HTTP 访问设备。机型和枚举来自 `luxsin-common/static/schemas`。
+通过 MCP 读取和控制 Luxsin B9、BD9、BH9、X8、X9 的设备状态、音量和 PEQ。服务通过 stdio 接收 MCP 调用，通过 HTTP 访问设备。公开发行包内置机型定义和枚举。
 
 ```text
 MCP 客户端 <-- stdio --> Luxsin MCP Server <-- HTTP --> Luxsin 设备
@@ -27,9 +27,7 @@ MCP 客户端 <-- stdio --> Luxsin MCP Server <-- HTTP --> Luxsin 设备
 
 ## 从 GitHub 安装
 
-浏览器地址包含 `/tree/main/luxsin-mcp`。下方 uvx 配置使用 Git 仓库地址，再通过 `#subdirectory=` 指定各软件包所在的子目录。 [在 GitHub 查看 MCP 服务源码](https://github.com/allen2fuc/luxsin-mcp/tree/main/luxsin-mcp)
-
-从 GitHub 仓库 `allen2fuc/luxsin-mcp` 安装。`--with` 从仓库的 `luxsin-common/` 子目录安装依赖，`--from` 从同一仓库的 `luxsin-mcp/` 子目录安装 MCP 服务。
+从 0.2.0 起，直接从仓库根目录安装。旧配置请移除 `--with` 和两个 `#subdirectory` 参数，改用以下配置。PyPI 用户无需修改。
 
 ```json
 {
@@ -38,8 +36,7 @@ MCP 客户端 <-- stdio --> Luxsin MCP Server <-- HTTP --> Luxsin 设备
       "command": "uvx",
       "args": [
         "--python", "3.13",
-        "--with", "git+https://github.com/allen2fuc/luxsin-mcp.git#subdirectory=luxsin-common",
-        "--from", "git+https://github.com/allen2fuc/luxsin-mcp.git#subdirectory=luxsin-mcp",
+        "--from", "git+https://github.com/allen2fuc/luxsin-mcp.git",
         "luxsin-mcp"
       ]
     }
@@ -47,11 +44,11 @@ MCP 客户端 <-- stdio --> Luxsin MCP Server <-- HTTP --> Luxsin 设备
 }
 ```
 
-有发布标签后，可以在两处 `.git` 和 `#subdirectory` 之间加同一个标签，例如 `.git@v0.1.0#subdirectory=luxsin-mcp`，以固定安装版本。
+如需固定版本，在 `.git` 后追加 `@v0.2.0`。旧版双目录结构归档于 `legacy-dual-package` 标签。详见 [更新记录](CHANGELOG.md)。
 
 ## 从本地源码启动
 
-在包含 `luxsin-common` 的 monorepo 中进入 `luxsin-mcp` 目录，使用 Python 3.13 或更高版本。
+进入包含 `pyproject.toml` 的项目根目录，使用 Python 3.13 或更高版本。
 
 ```sh
 uv sync
@@ -87,3 +84,5 @@ stdio MCP 客户端配置示例：
 | `luxsin_api_peq_list` | 查询 PEQ 快照和全部预设，设备以 JSON 字符串返回的滤波器列表会展开 |
 | `luxsin_api_peq_select` | 使用从 0 开始的索引选择预设 |
 | `luxsin_api_peq_save` / `luxsin_api_peq_remove` | 按名称保存、更新或删除预设 |
+
+B9 和 BD9 的 `virtual_room_status` 表示生效、被旁路、禁用、未知或冲突。普通 FIR 需要开启普通音效；普通音效与虚拟空间互斥。旧固件未上报所需状态时，请检查固件，不要猜测开关值。

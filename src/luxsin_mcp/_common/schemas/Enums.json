@@ -1125,6 +1125,18 @@
     },
     "Luxsin-BD9": {
       "syncData": {
+        "fir_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "开启",
+            "semanticCode": "ON"
+          }
+        ],
         "hdmiType": [
           {
             "value": 0,
@@ -1304,6 +1316,18 @@
           {
             "value": 1,
             "label": "UAC 1.0"
+          }
+        ],
+        "virtual_room_enable": [
+          {
+            "value": 0,
+            "label": "关闭",
+            "semanticCode": "OFF"
+          },
+          {
+            "value": 1,
+            "label": "启用",
+            "semanticCode": "ON"
           }
         ]
       }

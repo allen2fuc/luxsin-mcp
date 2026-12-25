@@ -1,0 +1,74 @@
+name: Publish Luxsin MCP
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify protected tag, main ancestry and both distributions
+        env:
+          PROTECTED: ${{ github.ref_protected }}
+        run: |
+          set -euo pipefail
+          test "$PROTECTED" = true || { echo 'Protect v* tags before releasing'; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main
+          python -m pip install 'uv==0.14.0'
+          python .github/verify.py --tag "$GITHUB_REF_NAME" --output dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - run: cd dist/packages && sha256sum --check ../SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/packages/
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
+      - name: Create GitHub Release from the published files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd dist/packages && sha256sum --check ../SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Luxsin MCP $GITHUB_REF_NAME" --notes-file dist/notes.md \
+            dist/packages/* dist/SHA256SUMS

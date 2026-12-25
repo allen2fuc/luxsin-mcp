@@ -6,8 +6,8 @@ from typing import Annotated, Any, Literal
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import ValidationError
-from luxsin_common.product_schemas import load_schema
-from luxsin_common.device_rules import check_dependencies, dependencies, processing_status
+from luxsin_mcp._common.product_schemas import load_schema
+from luxsin_mcp._common.device_rules import check_dependencies, dependencies, processing_status
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator
@@ -141,7 +141,12 @@ async def luxsin_api_status() -> dict[str, Any]:
     """读取 syncData 状态快照。向用户展示音量时使用 volume_db，保留一位小数。虚拟空间状态 active=生效、bypassed=已配置但被旁路、disabled=禁用、unknown/conflict=无法判断，请告知用户，勿自行修复。"""
     device = current_device()
     state = await device.read("syncData")
-    if state.get("device") == "Luxsin-B9":
+    model = state.get("device")
+    if (
+        isinstance(model, str)
+        and model in ENUMS["models"]
+        and "virtual_room_enable" in product_schema(model)["syncData"]["properties"]
+    ):
         if processing_status(state) in ("unknown", "conflict"):
             state = await device.read("syncData")
         state["virtual_room_status"] = processing_status(state)
@@ -200,15 +205,23 @@ async def luxsin_api_settings(
         except ValidationError as exc:
             raise ValueError(f"{key}: {exc.message}") from exc
     refs = {ref for _, ref, _ in dependencies(properties, settings)}
-    incomplete = any(type(state.get(k)) is not int or state[k] not in properties[k]["enum"] for k in refs - settings.keys())
-    linked = {"virtual_room_enable", "dsp_enable", "audio_enable", "fir_enable"}.intersection(settings)
-    if incomplete or (linked and state["device"] == "Luxsin-B9" and processing_status(state) == "conflict"):
+    required_state = refs - settings.keys()
+    incomplete = any(
+        type(state.get(k)) is not int or state[k] not in properties[k]["enum"]
+        for k in required_state
+    )
+    linked = "virtual_room_enable" in properties and not settings.keys().isdisjoint(
+        {"virtual_room_enable", "dsp_enable", "audio_enable", "fir_enable"}
+    )
+    if incomplete or (linked and processing_status(state) == "conflict"):
         refreshed = await device.read("syncData")
         if refreshed.get("device") != state["device"] or refreshed.get("mac") != state.get("mac"):
             raise ValueError("设备已变化，请重新读取设备状态")
         state = refreshed
+    if "virtual_room_enable" in required_state and state.get("virtual_room_enable") is None:
+        raise ValueError("设备未返回虚拟空间状态，无法确认是否可以开启普通音效，请检查设备固件版本")
     check_dependencies(properties, settings, state)
-    if linked and state["device"] == "Luxsin-B9" and processing_status({**state, **settings}) == "conflict":
+    if linked and processing_status({**state, **settings}) == "conflict":
         raise ValueError("音效状态冲突，请明确选择普通音效或虚拟空间，并核对 DSP 旁路状态")
     return await device.settings(settings)
 

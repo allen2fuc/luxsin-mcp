@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
@@ -283,33 +283,22 @@ wheels = [
 ]
 
 [[package]]
-name = "luxsin-common"
-version = "0.1.1"
-source = { directory = "../luxsin-common" }
-dependencies = [
-    { name = "pydantic" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pydantic", specifier = ">=2,<3" }]
-
-[[package]]
 name = "luxsin-mcp"
-version = "0.1.1"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
     { name = "jsonschema" },
-    { name = "luxsin-common" },
     { name = "mcp" },
+    { name = "pydantic" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "jsonschema", specifier = ">=4.23" },
-    { name = "luxsin-common", directory = "../luxsin-common" },
     { name = "mcp", specifier = ">=1.26,<2" },
+    { name = "pydantic", specifier = ">=2,<3" },
 ]
 
 [[package]]
