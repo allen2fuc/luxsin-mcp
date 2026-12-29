@@ -120,8 +120,8 @@
             },
             "input": {
                 "type": "integer",
-                "description": "设备音频输入端口：0=USB-B，1=USB-C，2=同轴，3=光纤，4=蓝牙，5=IIS，6=AES，8=U盘。",
-                "enum": [0, 1, 2, 3, 4, 5, 6, 8],
+                "description": "设备音频输入端口：0=USB-B，1=USB-C，2=同轴，3=光纤，4=蓝牙，5=IIS，6=AES，7=U盘。",
+                "enum": [0, 1, 2, 3, 4, 5, 6, 7],
                 "default": 0
             },
             "output": {
